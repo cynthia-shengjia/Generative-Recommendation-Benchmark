@@ -1,0 +1,80 @@
+Configuration reference
+
+Edit configs/*.yaml to choose models, hyperparameters, and paths. The tables show
+code defaults; YAML settings take precedence. Inspect every resolved parameter with:
+  grb pretrain --config configs/trierec.yaml --print-config
+
+Data and paths
+
+Parameter | Default | Options / purpose
+--- | --- | ---
+data.items | data/Beauty/item2title.pkl | Item file: pandas pickle or JSONL.
+data.interactions | data/Beauty/user2item.pkl | User interaction file: pandas pickle or JSONL.
+data.max_history | 20 | Training window / validation and test history length.
+mapping | <root>/tokenize/<tokenizer.method>/mapping.json | Item-to-SID JSON file.
+outputs.root | outputs | Experiment output root.
+outputs.embeddings | <root>/embed/embeddings.npz | Text vectors used by the tokenizer.
+outputs.cf_embeddings | null | Required by letter_rqvae; use a sequential checkpoint's item_embeddings.npz.
+outputs.checkpoint | null | Model directory for RL initialization or evaluation.
+outputs.resume | null | Complete state/ directory for resuming training.
+outputs.output_dir | Stage directory under outputs.root | Override one stage's output directory.
+
+YAML paths are relative to the YAML file; --checkpoint/--resume paths are relative
+to the working directory. Leave mapping, outputs.embeddings, or outputs.output_dir
+null to use automatic paths. See README.md for the output directory layout.
+
+JSONL: items contain item_id and text; users contain user_id, chronological item_ids,
+and optional aligned timestamps. Training sequences need at least four interactions.
+The last two interactions are validation/test targets. Training expands prefixes of
+the preceding data.max_history interactions; validation/test use up to that many
+preceding items. CF vector width must equal tokenizer.latent_dim.
+
+Model and algorithm choices
+
+Parameter | Default | Options / purpose
+--- | --- | ---
+tokenizer.method | tiger_rqvae | tiger_rqvae / letter_rqvae / rqkmeans
+tokenizer.collision_policy | append | append: collision suffix; sk: final-level Sinkhorn assignment.
+tokenizer.loss | mse | mse / l1 (RQ-VAE reconstruction)
+model.name | tiger | tiger / letter / trierec
+sequential.name | sasrec | sasrec / hstu
+sequential.loss | bce | bce / full_softmax / sampled_softmax
+rl.algorithm | grpo | grpo / gspo / dapo
+rl.generation | sampling | sampling / beam_search
+rl.reward | match | match / ndcg
+rl.beam_backend | hf | hf / flashbeam
+rl.constraint | trie | trie / none
+evaluation.beam_backend | hf | hf / flashbeam
+evaluation.constraint | trie | trie / none
+
+Common settings
+
+Parameter | Default | Options / purpose
+--- | --- | ---
+embedding.model | sentence-transformers/sentence-t5-base | SentenceTransformers model ID or local path.
+embedding.max_length | 256 | Maximum encoder input tokens.
+embedding.include_description | false | false / true; disabled by default due to Sentence-T5's input length limit.
+tokenizer.sid_length | 4 | SID length excluding EOS.
+tokenizer.codebook_size | 256 | Entries per codebook.
+tokenizer.latent_dim | 32 | RQ-VAE latent dimension.
+tokenizer.kmeans_iterations | 10 | K-means iteration limit for all tokenizers.
+sequential.num_negatives | 4 | Negative samples for SASRec/HSTU BCE or sampled softmax.
+sequential.temperature | 1.0 | Scoring/loss temperature for SASRec/HSTU.
+train.epochs | 20 | Maximum training epochs.
+train.learning_rate | 0.001 | Learning rate.
+train.batch_size | 32 | Global batch size; RL counts input prompts.
+train.eval_batch_size | 32 | Evaluation batch size per process.
+train.scheduler | constant for RQ-VAE; cosine for recommendation/RL | constant / linear / cosine
+train.evaluate_every | 1 | Validation interval: epochs for supervised training, updates for RL.
+train.metric | ndcg@10 | Checkpoint selection: hit@K / ndcg@K; K must be in evaluation.k.
+train.early_stopping_patience | 10 | Evaluations without improvement; 0 disables early stopping.
+rl.group_size | 8 | Candidates per prompt; at least 2.
+rl.ndcg_weight | 0.5 | Rank-penalty weight for ndcg rewards; between 0 and 1.
+rl.mini_batch_size | 16 | Generated sequences per policy-update microbatch.
+evaluation.k | [1, 5, 10] | Hit@K and NDCG@K cutoffs.
+evaluation.num_beams | 10 | Beam width; at least max(evaluation.k).
+runtime.device | auto | auto / cpu / cuda
+runtime.mixed_precision | no | no / fp16 / bf16; requires device support.
+
+RQ-KMeans does not use a learning-rate schedule. For RL, use
+train.gradient_accumulation_steps=1 and adjust rl.mini_batch_size for memory usage.

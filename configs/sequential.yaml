@@ -1,0 +1,25 @@
+data:
+  items: ../data/Beauty/item2title.pkl
+  interactions: ../data/Beauty/user2item.pkl
+  max_history: 20
+outputs:
+  root: ../outputs/beauty
+sequential:
+  name: sasrec
+  loss: bce
+  num_negatives: 4
+  temperature: 1.0
+train:
+  epochs: 200
+  batch_size: 1024
+  eval_batch_size: 256
+  learning_rate: 0.001
+  weight_decay: 0.01
+  scheduler: cosine
+  warmup_ratio: 0.0
+  max_grad_norm: 1.0
+  evaluate_every: 1
+  early_stopping_patience: 100
+runtime:
+  device: auto
+  seed: 42

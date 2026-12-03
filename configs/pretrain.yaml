@@ -1,0 +1,38 @@
+# Paths are relative to this file. train.batch_size is global, including gradient accumulation.
+data:
+  items: ../data/Beauty/item2title.pkl
+  interactions: ../data/Beauty/user2item.pkl
+  max_history: 20
+outputs:
+  root: ../outputs/beauty
+embedding:
+  model: sentence-transformers/sentence-t5-base
+  include_description: false
+tokenizer:
+  method: tiger_rqvae
+  sid_length: 4
+  codebook_size: 256
+  collision_policy: append
+model:
+  name: tiger
+runtime:
+  device: auto
+  seed: 42
+train:
+  epochs: 100
+  batch_size: 128
+  eval_batch_size: 128
+  learning_rate: 0.001
+  evaluate_every: 1
+rl:
+  algorithm: grpo
+  generation: sampling
+  beam_backend: hf
+  constraint: trie
+  group_size: 8
+  inject_ground_truth: false
+  updates_per_rollout: 2
+  mini_batch_size: 32
+evaluation:
+  beam_backend: hf
+  constraint: trie

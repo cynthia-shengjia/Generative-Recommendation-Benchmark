@@ -1,10 +1,11 @@
-accelerate==1.10.1
-k_means_constrained==0.7.6
-numpy==2.3.2
-pandas==2.3.2
-scikit_learn==1.7.1
-tqdm==4.64.1
+torch>=2.8,<2.9
 transformers==4.56.2
-hydra-core
-omegaconf
-nni==2.10.1
+accelerate==1.10.1
+numpy>=2.1,<2.4
+pandas>=2.2,<2.4
+scikit-learn>=1.6,<1.8
+omegaconf>=2.3,<2.4
+tqdm>=4.64
+sentence-transformers==5.1.0
+k-means-constrained==0.7.6
+-e .

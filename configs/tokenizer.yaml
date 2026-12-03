@@ -1,0 +1,29 @@
+data:
+  items: ../data/Beauty/item2title.pkl
+  interactions: ../data/Beauty/user2item.pkl
+  max_history: 20
+outputs:
+  root: ../outputs/beauty
+embedding:
+  model: sentence-transformers/sentence-t5-base
+  include_description: false
+tokenizer:
+  method: tiger_rqvae
+  sid_length: 4
+  codebook_size: 256
+  kmeans_iterations: 10
+  collision_policy: append
+train:
+  epochs: 20000
+  batch_size: 1024
+  eval_batch_size: 1024
+  learning_rate: 0.001
+  weight_decay: 0.1
+  scheduler: constant
+  warmup_ratio: 0.0
+  max_grad_norm: 0.0
+  evaluate_every: 2000
+  early_stopping_patience: 0
+runtime:
+  device: auto
+  seed: 42

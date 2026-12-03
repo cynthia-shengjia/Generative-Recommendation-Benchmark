@@ -1,0 +1,35 @@
+# Use the bundled Beauty data and imported LETTER semantic IDs.
+data:
+  items: ../data/Beauty/item2title.pkl
+  interactions: ../data/Beauty/user2item.pkl
+  max_history: 20
+mapping: ../data/Beauty/sid.json
+outputs:
+  root: ../outputs/beauty
+tokenizer:
+  sid_length: 4
+  collision_policy: append
+model:
+  name: trierec
+  temperature: 1.0
+  use_user_tokens: false
+  trierec:
+    tae: true
+    tre: true
+    tre_cross_attention: false
+train:
+  learning_rate: 0.002
+  weight_decay: 0.2
+  batch_size: 128
+  eval_batch_size: 128
+  epochs: 200
+runtime:
+  seed: 42
+  device: auto
+rl:
+  generation: sampling
+  beam_backend: hf
+  constraint: trie
+evaluation:
+  beam_backend: flashbeam
+  constraint: trie

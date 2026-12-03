@@ -1,19 +1,16 @@
 .DS_Store
-
-# Python cache directories (recursive)
-**/__pycache__/
-
-# Python compiled files
-*.pyc
-*.pyo
-*.pyd
-
-# hydra
+/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/.pytest_cache/
+/.ruff_cache/
+/build/
+/dist/
 /outputs/
-/scripts/
-/output/
-/data/
-/predictions.json
-/auto_hyper/
-/data/
-/backed/
+/data/*
+!/data/Beauty/
+/data/Beauty/*
+!/data/Beauty/item2title.pkl
+!/data/Beauty/user2item.pkl
+!/data/Beauty/sid.json
